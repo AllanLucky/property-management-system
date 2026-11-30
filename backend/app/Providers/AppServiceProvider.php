@@ -242,6 +242,15 @@ use App\Repositories\Interfaces\CompletedMaintenanceRepositoryInterface;
 use App\Repositories\Eloquent\MaintenanceAssignmentRepository;
 use App\Repositories\Interfaces\MaintenanceAssignmentRepositoryInterface;
 
+/*
+|--------------------------------------------------------------------------
+| MAINTENANCE REPORT REPOSITORIES
+|--------------------------------------------------------------------------
+*/
+
+use App\Repositories\Eloquent\MaintenanceReportRepository;
+use App\Repositories\Interfaces\MaintenanceReportRepositoryInterface;
+
 class AppServiceProvider extends ServiceProvider
 {
     /**
@@ -548,6 +557,17 @@ class AppServiceProvider extends ServiceProvider
         $this->app->bind(
             MaintenanceAssignmentRepositoryInterface::class,
             MaintenanceAssignmentRepository::class
+        );
+
+        /*
+        |--------------------------------------------------------------------------
+        | MAINTENANCE REPORT
+        |--------------------------------------------------------------------------
+        */
+
+        $this->app->bind(
+            MaintenanceReportRepositoryInterface::class,
+            MaintenanceReportRepository::class
         );
     }
 
