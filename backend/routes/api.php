@@ -91,6 +91,7 @@ use App\Http\Controllers\Api\Maintenance\MaintenanceCategoryController;
 use App\Http\Controllers\Api\Maintenance\OngoingMaintenanceController;
 use App\Http\Controllers\Api\Maintenance\CompletedMaintenanceController;
 use App\Http\Controllers\Api\Maintenance\MaintenanceAssignmentController;
+use App\Http\Controllers\Api\Maintenance\MaintenanceReportController;
 
 /*
 |--------------------------------------------------------------------------
@@ -2383,6 +2384,131 @@ Route::prefix('maintenance-assignments')
             ->whereNumber('id')
             ->name('destroy');
     });
+
+
+/*
+|--------------------------------------------------------------------------
+| MAINTENANCE REPORTS & ANALYTICS
+|--------------------------------------------------------------------------
+*/
+
+Route::prefix('maintenance/reports')
+    ->name('maintenance.reports.')
+    ->controller(MaintenanceReportController::class)
+    ->group(function () {
+
+        /*
+        |--------------------------------------------------------------------------
+        | MAINTENANCE OVERVIEW
+        |--------------------------------------------------------------------------
+        */
+
+        Route::get(
+            'overview',
+            'overview'
+        )->name('overview');
+
+        /*
+        |--------------------------------------------------------------------------
+        | GENERAL REPORT STATISTICS
+        |--------------------------------------------------------------------------
+        */
+
+        Route::get(
+            'statistics',
+            'statistics'
+        )->name('statistics');
+
+        /*
+        |--------------------------------------------------------------------------
+        | MAINTENANCE REQUEST REPORTS
+        |--------------------------------------------------------------------------
+        */
+
+        Route::get(
+            'requests',
+            'requests'
+        )->name('requests');
+
+        /*
+        |--------------------------------------------------------------------------
+        | MAINTENANCE ASSIGNMENT REPORTS
+        |--------------------------------------------------------------------------
+        */
+
+        Route::get(
+            'assignments',
+            'assignments'
+        )->name('assignments');
+
+        /*
+        |--------------------------------------------------------------------------
+        | MAINTENANCE EXPENSE REPORTS
+        |--------------------------------------------------------------------------
+        */
+
+        Route::get(
+            'expenses',
+            'expenses'
+        )->name('expenses');
+
+        /*
+        |--------------------------------------------------------------------------
+        | TECHNICIAN PERFORMANCE REPORTS
+        |--------------------------------------------------------------------------
+        */
+
+        Route::get(
+            'technicians',
+            'technicians'
+        )->name('technicians');
+
+        /*
+        |--------------------------------------------------------------------------
+        | PROPERTY MAINTENANCE REPORTS
+        |--------------------------------------------------------------------------
+        */
+
+        Route::get(
+            'properties',
+            'properties'
+        )->name('properties');
+
+        /*
+        |--------------------------------------------------------------------------
+        | OVERDUE MAINTENANCE REPORTS
+        |--------------------------------------------------------------------------
+        */
+
+        Route::get(
+            'overdue',
+            'overdue'
+        )->name('overdue');
+
+        /*
+        |--------------------------------------------------------------------------
+        | MAINTENANCE ANALYTICS
+        |--------------------------------------------------------------------------
+        */
+
+        Route::get(
+            'analytics',
+            'analytics'
+        )->name('analytics');
+
+        /*
+        |--------------------------------------------------------------------------
+        | EXPORT MAINTENANCE REPORTS
+        |--------------------------------------------------------------------------
+        */
+
+        Route::post(
+            'export',
+            'export'
+        )->name('export');
+
+    });
+
 
 
 
