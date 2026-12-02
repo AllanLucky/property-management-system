@@ -104,10 +104,9 @@ import plotPaymentReducer from "./plotPaymentSlice";
 
 /*
 |--------------------------------------------------------------------------
-| GEOGRAPHICAL-LOCATION-MANAGEMENTS
+| GEOGRAPHICAL LOCATION MANAGEMENT
 |--------------------------------------------------------------------------
 */
-
 import countryReducer from "./countrySlice";
 import regionReducer from "./regionSlice";
 import countyReducer from "./countySlice";
@@ -116,10 +115,16 @@ import areaReducer from "./areaSlice";
 
 /*
 |--------------------------------------------------------------------------
+| MAINTENANCE MANAGEMENT
+|--------------------------------------------------------------------------
+*/
+import maintenanceRequestsReducer from "./maintenance-requestsSlice";
+
+/*
+|--------------------------------------------------------------------------
 | REDUX STORE CONFIGURATION
 |--------------------------------------------------------------------------
 */
-
 export const store = configureStore({
   reducer: {
     /*
@@ -197,24 +202,12 @@ export const store = configureStore({
     |--------------------------------------------------------------------------
     */
     plots: plotReducer,
-
-    /*
-    |--------------------------------------------------------------------------
-    | PLOT SALES MANAGEMENT
-    |--------------------------------------------------------------------------
-    */
     plotSales: plotSalesReducer,
-
-    /*
-    |--------------------------------------------------------------------------
-    | PLOT PAYMENTS MANAGEMENT
-    |--------------------------------------------------------------------------
-    */
     plotPayments: plotPaymentReducer,
 
     /*
     |--------------------------------------------------------------------------
-    | GEOGRAPHICAL-LOCATION-MANAGEMENT
+    | GEOGRAPHICAL LOCATION MANAGEMENT
     |--------------------------------------------------------------------------
     */
     countries: countryReducer,
@@ -222,6 +215,13 @@ export const store = configureStore({
     counties: countyReducer,
     cities: cityReducer,
     areas: areaReducer,
+
+    /*
+    |--------------------------------------------------------------------------
+    | MAINTENANCE MANAGEMENT
+    |--------------------------------------------------------------------------
+    */
+    maintenanceRequests: maintenanceRequestsReducer,
   },
 
   /*
@@ -251,5 +251,4 @@ export const store = configureStore({
 | DEFAULT EXPORT
 |--------------------------------------------------------------------------
 */
-
 export default store;

@@ -305,6 +305,7 @@ import AreaList from "../modules/super-admin/locations/areas/AreaList";
 import CreateArea from "../modules/super-admin/locations/areas/CreateArea";
 import EditArea from "../modules/super-admin/locations/areas/EditArea";
 import AreaDetails from "../modules/super-admin/locations/areas/AreaDetails";
+import { CreateMaintenanceRequest, EditMaintenanceRequest, MaintenanceRequestDetails, MaintenanceRequestList } from "../modules/super-admin/maintenance-requests";
 
 /*
 |--------------------------------------------------------------------------
@@ -1541,8 +1542,8 @@ const SuperAdminRoutes = () => {
       />
 
       {/* ------------------------------------------------------------------
-    AREAS
------------------------------------------------------------------- */}
+       AREAS
+      ------------------------------------------------------------------ */}
 
       <Route
         path="areas"
@@ -1576,6 +1577,47 @@ const SuperAdminRoutes = () => {
         element={
           <PermissionGuard permission="areas.view">
             <AreaDetails />
+          </PermissionGuard>
+        }
+      />
+
+
+      {/* ------------------------------------------------------------------
+        MAINTENANCE REQUESTS
+      ------------------------------------------------------------------ */}
+
+      <Route
+        path="maintenance"
+        element={
+          <PermissionGuard permission="maintenance-requests.view">
+            <MaintenanceRequestList />
+          </PermissionGuard>
+        }
+      />
+
+      <Route
+        path="maintenance/create"
+        element={
+          <PermissionGuard permission="maintenance-requests.create">
+            <CreateMaintenanceRequest />
+          </PermissionGuard>
+        }
+      />
+
+      <Route
+        path="maintenance/:id/edit"
+        element={
+          <PermissionGuard permission="maintenance-requests.update">
+            <EditMaintenanceRequest />
+          </PermissionGuard>
+        }
+      />
+
+      <Route
+        path="maintenance/:id"
+        element={
+          <PermissionGuard permission="maintenance-requests.view">
+            <MaintenanceRequestDetails />
           </PermissionGuard>
         }
       />
