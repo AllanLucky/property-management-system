@@ -10,6 +10,7 @@ use Illuminate\Support\ServiceProvider;
 | USER REPOSITORIES
 |--------------------------------------------------------------------------
 */
+
 use App\Repositories\Eloquent\UserRepository;
 use App\Repositories\Interfaces\UserRepositoryInterface;
 
@@ -18,6 +19,7 @@ use App\Repositories\Interfaces\UserRepositoryInterface;
 | RBAC REPOSITORIES
 |--------------------------------------------------------------------------
 */
+
 use App\Repositories\Eloquent\RoleRepository;
 use App\Repositories\Interfaces\RoleRepositoryInterface;
 
@@ -29,6 +31,7 @@ use App\Repositories\Interfaces\PermissionRepositoryInterface;
 | ROLE REQUEST REPOSITORIES
 |--------------------------------------------------------------------------
 */
+
 use App\Repositories\Eloquent\RoleRequestRepository;
 use App\Repositories\Interfaces\RoleRequestRepositoryInterface;
 
@@ -37,6 +40,7 @@ use App\Repositories\Interfaces\RoleRequestRepositoryInterface;
 | ACTIVITY LOG REPOSITORIES
 |--------------------------------------------------------------------------
 */
+
 use App\Repositories\Eloquent\ActivityLogRepository;
 use App\Repositories\Interfaces\ActivityLogRepositoryInterface;
 
@@ -45,6 +49,7 @@ use App\Repositories\Interfaces\ActivityLogRepositoryInterface;
 | PROPERTY REPOSITORIES
 |--------------------------------------------------------------------------
 */
+
 use App\Repositories\Eloquent\PropertyRepository;
 use App\Repositories\Interfaces\PropertyRepositoryInterface;
 
@@ -77,6 +82,7 @@ use App\Repositories\Interfaces\PropertyAnalyticsRepositoryInterface;
 | APARTMENT REPOSITORIES
 |--------------------------------------------------------------------------
 */
+
 use App\Repositories\Eloquent\ApartmentRepository;
 use App\Repositories\Interfaces\ApartmentRepositoryInterface;
 
@@ -85,6 +91,7 @@ use App\Repositories\Interfaces\ApartmentRepositoryInterface;
 | UNIT REPOSITORIES
 |--------------------------------------------------------------------------
 */
+
 use App\Repositories\Eloquent\UnitRepository;
 use App\Repositories\Interfaces\UnitRepositoryInterface;
 
@@ -93,6 +100,7 @@ use App\Repositories\Interfaces\UnitRepositoryInterface;
 | LOCATION REPOSITORIES
 |--------------------------------------------------------------------------
 */
+
 use App\Repositories\Eloquent\CountryRepository;
 use App\Repositories\Interfaces\CountryRepositoryInterface;
 
@@ -110,80 +118,143 @@ use App\Repositories\Interfaces\AreaRepositoryInterface;
 
 /*
 |--------------------------------------------------------------------------
-| AMENITY REPOSITORY
+| AMENITY REPOSITORIES
 |--------------------------------------------------------------------------
 */
+
 use App\Repositories\Eloquent\AmenityRepository;
 use App\Repositories\Interfaces\AmenityRepositoryInterface;
 
 /*
 |--------------------------------------------------------------------------
-| DASHBOARD REPOSITORY
+| DASHBOARD REPOSITORIES
 |--------------------------------------------------------------------------
 */
+
 use App\Repositories\Eloquent\DashboardRepository;
 use App\Repositories\Interfaces\DashboardRepositoryInterface;
 
 /*
 |--------------------------------------------------------------------------
-| TENANT REPOSITORY
+| TENANT REPOSITORIES
 |--------------------------------------------------------------------------
 */
+
 use App\Repositories\Eloquent\TenantRepository;
 use App\Repositories\Interfaces\TenantRepositoryInterface;
 
 /*
 |--------------------------------------------------------------------------
-| TENANCY REPOSITORY
+| TENANCY REPOSITORIES
 |--------------------------------------------------------------------------
 */
+
 use App\Repositories\Eloquent\TenancyRepository;
 use App\Repositories\Interfaces\TenancyRepositoryInterface;
 
 /*
 |--------------------------------------------------------------------------
-| LEASE REPOSITORY
+| LEASE REPOSITORIES
 |--------------------------------------------------------------------------
 */
+
 use App\Repositories\Eloquent\LeaseRepository;
 use App\Repositories\Interfaces\LeaseRepositoryInterface;
 
 /*
 |--------------------------------------------------------------------------
-| BOOKING REPOSITORY
+| BOOKING REPOSITORIES
 |--------------------------------------------------------------------------
 */
+
 use App\Repositories\Eloquent\BookingRepository;
 use App\Repositories\Interfaces\BookingRepositoryInterface;
 
 /*
 |--------------------------------------------------------------------------
-| PLOT REPOSITORY
+| PLOT REPOSITORIES
 |--------------------------------------------------------------------------
 */
+
 use App\Repositories\Eloquent\PlotRepository;
 use App\Repositories\Interfaces\PlotRepositoryInterface;
 
 /*
 |--------------------------------------------------------------------------
-| PLOT SALE REPOSITORY
+| PLOT SALE REPOSITORIES
 |--------------------------------------------------------------------------
 */
+
 use App\Repositories\Eloquent\PlotSaleRepository;
 use App\Repositories\Interfaces\PlotSaleRepositoryInterface;
 
 /*
 |--------------------------------------------------------------------------
-| PLOT PAYMENT REPOSITORY
+| PLOT PAYMENT REPOSITORIES
 |--------------------------------------------------------------------------
 */
+
 use App\Repositories\Eloquent\PlotPaymentRepository;
 use App\Repositories\Interfaces\PlotPaymentRepositoryInterface;
+
+/*
+|--------------------------------------------------------------------------
+| MAINTENANCE REQUEST REPOSITORIES
+|--------------------------------------------------------------------------
+*/
+
+use App\Repositories\Eloquent\MaintenanceRequestRepository;
+use App\Repositories\Interfaces\MaintenanceRequestRepositoryInterface;
+
+/*
+|--------------------------------------------------------------------------
+| MAINTENANCE CATEGORY REPOSITORIES
+|--------------------------------------------------------------------------
+*/
+
+use App\Repositories\Eloquent\MaintenanceCategoryRepository;
+use App\Repositories\Interfaces\MaintenanceCategoryRepositoryInterface;
+
+/*
+|--------------------------------------------------------------------------
+| ONGOING MAINTENANCE REPOSITORIES
+|--------------------------------------------------------------------------
+*/
+
+use App\Repositories\Eloquent\OngoingMaintenanceRepository;
+use App\Repositories\Interfaces\OngoingMaintenanceRepositoryInterface;
+
+/*
+|--------------------------------------------------------------------------
+| COMPLETED MAINTENANCE REPOSITORIES
+|--------------------------------------------------------------------------
+*/
+
+use App\Repositories\Eloquent\CompletedMaintenanceRepository;
+use App\Repositories\Interfaces\CompletedMaintenanceRepositoryInterface;
+
+/*
+|--------------------------------------------------------------------------
+| MAINTENANCE ASSIGNMENT REPOSITORIES
+|--------------------------------------------------------------------------
+*/
+
+use App\Repositories\Eloquent\MaintenanceAssignmentRepository;
+use App\Repositories\Interfaces\MaintenanceAssignmentRepositoryInterface;
+
+/*
+|--------------------------------------------------------------------------
+| MAINTENANCE REPORT REPOSITORIES
+|--------------------------------------------------------------------------
+*/
+
+use App\Repositories\Eloquent\MaintenanceReportRepository;
+use App\Repositories\Interfaces\MaintenanceReportRepositoryInterface;
 
 class AppServiceProvider extends ServiceProvider
 {
     /**
-     * Register application services.
+     * Register application services and repository bindings.
      */
     public function register(): void
     {
@@ -192,6 +263,7 @@ class AppServiceProvider extends ServiceProvider
         | USER
         |--------------------------------------------------------------------------
         */
+
         $this->app->bind(
             UserRepositoryInterface::class,
             UserRepository::class
@@ -202,6 +274,7 @@ class AppServiceProvider extends ServiceProvider
         | ACTIVITY LOG
         |--------------------------------------------------------------------------
         */
+
         $this->app->bind(
             ActivityLogRepositoryInterface::class,
             ActivityLogRepository::class
@@ -212,6 +285,7 @@ class AppServiceProvider extends ServiceProvider
         | RBAC
         |--------------------------------------------------------------------------
         */
+
         $this->app->bind(
             RoleRepositoryInterface::class,
             RoleRepository::class
@@ -232,6 +306,7 @@ class AppServiceProvider extends ServiceProvider
         | PROPERTY
         |--------------------------------------------------------------------------
         */
+
         $this->app->bind(
             PropertyRepositoryInterface::class,
             PropertyRepository::class
@@ -282,6 +357,7 @@ class AppServiceProvider extends ServiceProvider
         | APARTMENT
         |--------------------------------------------------------------------------
         */
+
         $this->app->bind(
             ApartmentRepositoryInterface::class,
             ApartmentRepository::class
@@ -292,6 +368,7 @@ class AppServiceProvider extends ServiceProvider
         | UNIT
         |--------------------------------------------------------------------------
         */
+
         $this->app->bind(
             UnitRepositoryInterface::class,
             UnitRepository::class
@@ -302,6 +379,7 @@ class AppServiceProvider extends ServiceProvider
         | LOCATION
         |--------------------------------------------------------------------------
         */
+
         $this->app->bind(
             CountryRepositoryInterface::class,
             CountryRepository::class
@@ -332,6 +410,7 @@ class AppServiceProvider extends ServiceProvider
         | AMENITY
         |--------------------------------------------------------------------------
         */
+
         $this->app->bind(
             AmenityRepositoryInterface::class,
             AmenityRepository::class
@@ -342,6 +421,7 @@ class AppServiceProvider extends ServiceProvider
         | DASHBOARD
         |--------------------------------------------------------------------------
         */
+
         $this->app->bind(
             DashboardRepositoryInterface::class,
             DashboardRepository::class
@@ -352,6 +432,7 @@ class AppServiceProvider extends ServiceProvider
         | TENANT
         |--------------------------------------------------------------------------
         */
+
         $this->app->bind(
             TenantRepositoryInterface::class,
             TenantRepository::class
@@ -362,6 +443,7 @@ class AppServiceProvider extends ServiceProvider
         | TENANCY
         |--------------------------------------------------------------------------
         */
+
         $this->app->bind(
             TenancyRepositoryInterface::class,
             TenancyRepository::class
@@ -372,6 +454,7 @@ class AppServiceProvider extends ServiceProvider
         | LEASE
         |--------------------------------------------------------------------------
         */
+
         $this->app->bind(
             LeaseRepositoryInterface::class,
             LeaseRepository::class
@@ -382,6 +465,7 @@ class AppServiceProvider extends ServiceProvider
         | BOOKING
         |--------------------------------------------------------------------------
         */
+
         $this->app->bind(
             BookingRepositoryInterface::class,
             BookingRepository::class
@@ -392,6 +476,7 @@ class AppServiceProvider extends ServiceProvider
         | PLOT
         |--------------------------------------------------------------------------
         */
+
         $this->app->bind(
             PlotRepositoryInterface::class,
             PlotRepository::class
@@ -402,6 +487,7 @@ class AppServiceProvider extends ServiceProvider
         | PLOT SALE
         |--------------------------------------------------------------------------
         */
+
         $this->app->bind(
             PlotSaleRepositoryInterface::class,
             PlotSaleRepository::class
@@ -412,9 +498,76 @@ class AppServiceProvider extends ServiceProvider
         | PLOT PAYMENT
         |--------------------------------------------------------------------------
         */
+
         $this->app->bind(
             PlotPaymentRepositoryInterface::class,
             PlotPaymentRepository::class
+        );
+
+        /*
+        |--------------------------------------------------------------------------
+        | MAINTENANCE REQUEST
+        |--------------------------------------------------------------------------
+        */
+
+        $this->app->bind(
+            MaintenanceRequestRepositoryInterface::class,
+            MaintenanceRequestRepository::class
+        );
+
+        /*
+        |--------------------------------------------------------------------------
+        | MAINTENANCE CATEGORY
+        |--------------------------------------------------------------------------
+        */
+
+        $this->app->bind(
+            MaintenanceCategoryRepositoryInterface::class,
+            MaintenanceCategoryRepository::class
+        );
+
+        /*
+        |--------------------------------------------------------------------------
+        | ONGOING MAINTENANCE
+        |--------------------------------------------------------------------------
+        */
+
+        $this->app->bind(
+            OngoingMaintenanceRepositoryInterface::class,
+            OngoingMaintenanceRepository::class
+        );
+
+        /*
+        |--------------------------------------------------------------------------
+        | COMPLETED MAINTENANCE
+        |--------------------------------------------------------------------------
+        */
+
+        $this->app->bind(
+            CompletedMaintenanceRepositoryInterface::class,
+            CompletedMaintenanceRepository::class
+        );
+
+        /*
+        |--------------------------------------------------------------------------
+        | MAINTENANCE ASSIGNMENT
+        |--------------------------------------------------------------------------
+        */
+
+        $this->app->bind(
+            MaintenanceAssignmentRepositoryInterface::class,
+            MaintenanceAssignmentRepository::class
+        );
+
+        /*
+        |--------------------------------------------------------------------------
+        | MAINTENANCE REPORT
+        |--------------------------------------------------------------------------
+        */
+
+        $this->app->bind(
+            MaintenanceReportRepositoryInterface::class,
+            MaintenanceReportRepository::class
         );
     }
 
@@ -428,6 +581,7 @@ class AppServiceProvider extends ServiceProvider
         | SUPER ADMIN GLOBAL PERMISSION BYPASS
         |--------------------------------------------------------------------------
         */
+
         Gate::before(function ($user, $ability) {
             if (
                 method_exists($user, 'hasRole') &&
