@@ -8,7 +8,9 @@ use App\Http\Requests\Tenant\CreateTenantRequest;
 use App\Http\Requests\Tenant\UpdateTenantRequest;
 use App\Http\Resources\TenantResource;
 use App\Models\Tenant;
+use App\Models\User;
 use App\Services\TenantService;
+use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use RuntimeException;
@@ -16,48 +18,25 @@ use Throwable;
 
 class TenantController extends Controller
 {
-    /*
-    |--------------------------------------------------------------------------
-    | Constructor
-    |--------------------------------------------------------------------------
-    */
-
     public function __construct(
         protected TenantService $tenantService
     ) {
     }
 
-
     /*
     |--------------------------------------------------------------------------
     | AVAILABLE TENANT USERS
     |--------------------------------------------------------------------------
-    | GET /api/tenants/users
-    |--------------------------------------------------------------------------
-    |
-    | Returns existing User accounts that:
-    |
-    | 1. Have the "tenant" Spatie role.
-    | 2. Do not already have a Tenant profile.
-    |
-    | IMPORTANT:
-    |
-    | This endpoint does NOT create users.
-    |
-    | The frontend uses the returned user_id to create a Tenant profile
-    | linked to the existing User account.
-    |
     */
 
-    public function tenantUsers(
-        Request $request
-    ): JsonResponse {
+    public function tenantUsers(Request $request): JsonResponse
+    {
         try {
             $search = $request->input('search');
 
-            $limit = (int) $request->input(
-                'limit',
-                100
+            $limit = max(
+                1,
+                min((int) $request->input('limit', 100), 500)
             );
 
             $users = $this->tenantService->getAvailableTenantUsers(
@@ -65,42 +44,21 @@ class TenantController extends Controller
                 $limit
             );
 
-            $data = $users
-                ->map(
-                    static function ($user): array {
-                        $name = trim(
-                            implode(
-                                ' ',
-                                array_filter([
-                                    $user->first_name,
-                                    $user->last_name,
-                                ])
-                            )
-                        );
+            $data = $users->map(static function ($user): array {
+                $name = trim(implode(' ', array_filter([
+                    $user->first_name,
+                    $user->last_name,
+                ])));
 
-                        return [
-                            'id' => $user->id,
-
-                            'first_name' =>
-                                $user->first_name,
-
-                            'last_name' =>
-                                $user->last_name,
-
-                            'name' =>
-                                $name !== ''
-                                    ? $name
-                                    : $user->name,
-
-                            'email' =>
-                                $user->email,
-
-                            'phone' =>
-                                $user->phone,
-                        ];
-                    }
-                )
-                ->values();
+                return [
+                    'id' => $user->id,
+                    'first_name' => $user->first_name,
+                    'last_name' => $user->last_name,
+                    'name' => $name !== '' ? $name : ($user->name ?? null),
+                    'email' => $user->email,
+                    'phone' => $user->phone,
+                ];
+            })->values();
 
             return ApiResponse::collection(
                 $data,
@@ -115,34 +73,16 @@ class TenantController extends Controller
         }
     }
 
-
     /*
     |--------------------------------------------------------------------------
     | ALL TENANT ROLE USERS
     |--------------------------------------------------------------------------
-    | GET /api/tenants/all-users
-    |--------------------------------------------------------------------------
-    |
-    | Returns ALL User accounts having the "tenant" Spatie role.
-    |
-    | Unlike tenantUsers(), users already linked to a Tenant profile are
-    | also returned.
-    |
     */
 
     public function allTenantUsers(): JsonResponse
     {
         try {
-            /*
-            |--------------------------------------------------------------------------
-            | The TenantService intentionally exposes only available users.
-            |
-            | For the complete tenant-role user listing we query the User model
-            | through the existing tenant relationship.
-            |--------------------------------------------------------------------------
-            */
-
-            $users = \App\Models\User::query()
+            $users = User::query()
                 ->role('tenant')
                 ->with([
                     'tenant:id,user_id,tenant_number,status',
@@ -158,60 +98,27 @@ class TenantController extends Controller
                     'phone',
                 ]);
 
-            $data = $users
-                ->map(
-                    static function ($user): array {
-                        $name = trim(
-                            implode(
-                                ' ',
-                                array_filter([
-                                    $user->first_name,
-                                    $user->last_name,
-                                ])
-                            )
-                        );
+            $data = $users->map(static function ($user): array {
+                $name = trim(implode(' ', array_filter([
+                    $user->first_name,
+                    $user->last_name,
+                ])));
 
-                        return [
-                            'id' =>
-                                $user->id,
-
-                            'first_name' =>
-                                $user->first_name,
-
-                            'last_name' =>
-                                $user->last_name,
-
-                            'name' =>
-                                $name !== ''
-                                    ? $name
-                                    : $user->name,
-
-                            'email' =>
-                                $user->email,
-
-                            'phone' =>
-                                $user->phone,
-
-                            'has_tenant_profile' =>
-                                $user->tenant !== null,
-
-                            'tenant' =>
-                                $user->tenant
-                                    ? [
-                                        'id' =>
-                                            $user->tenant->id,
-
-                                        'tenant_number' =>
-                                            $user->tenant->tenant_number,
-
-                                        'status' =>
-                                            $user->tenant->status,
-                                    ]
-                                    : null,
-                        ];
-                    }
-                )
-                ->values();
+                return [
+                    'id' => $user->id,
+                    'first_name' => $user->first_name,
+                    'last_name' => $user->last_name,
+                    'name' => $name !== '' ? $name : ($user->name ?? null),
+                    'email' => $user->email,
+                    'phone' => $user->phone,
+                    'has_tenant_profile' => $user->tenant !== null,
+                    'tenant' => $user->tenant ? [
+                        'id' => $user->tenant->id,
+                        'tenant_number' => $user->tenant->tenant_number,
+                        'status' => $user->tenant->status,
+                    ] : null,
+                ];
+            })->values();
 
             return ApiResponse::collection(
                 $data,
@@ -226,24 +133,16 @@ class TenantController extends Controller
         }
     }
 
-
     /*
     |--------------------------------------------------------------------------
     | AVAILABLE USERS ALIAS
     |--------------------------------------------------------------------------
-    | GET /api/tenants/available-users
-    |--------------------------------------------------------------------------
-    |
-    | Backwards-compatible alias for tenantUsers().
-    |
     */
 
-    public function availableUsers(
-        Request $request
-    ): JsonResponse {
+    public function availableUsers(Request $request): JsonResponse
+    {
         return $this->tenantUsers($request);
     }
-
 
     /*
     |--------------------------------------------------------------------------
@@ -253,182 +152,103 @@ class TenantController extends Controller
     |--------------------------------------------------------------------------
     */
 
-    public function index(
-        Request $request
-    ): JsonResponse {
+    public function index(Request $request): JsonResponse
+    {
         try {
             $filters = [
-                /*
-                |------------------------------------------------------------------
-                | Search
-                |------------------------------------------------------------------
-                */
+                'search' => $request->input('search'),
+                'user_id' => $request->input('user_id'),
+                'status' => $request->input('status'),
 
-                'search' =>
-                    $request->input('search'),
+                'is_active' => $request->has('is_active')
+                    ? $request->input('is_active')
+                    : null,
 
-                /*
-                |------------------------------------------------------------------
-                | User
-                |------------------------------------------------------------------
-                */
+                'has_active_tenancy' => $request->has('has_active_tenancy')
+                    ? $request->input('has_active_tenancy')
+                    : null,
 
-                'user_id' =>
-                    $request->input('user_id'),
+                'is_verified' => $request->has('is_verified')
+                    ? $request->input('is_verified')
+                    : null,
 
-                /*
-                |------------------------------------------------------------------
-                | Status
-                |------------------------------------------------------------------
-                */
+                'gender' => $request->input('gender'),
+                'nationality' => $request->input('nationality'),
 
-                'status' =>
-                    $request->input('status'),
+                'country' => $request->input('country'),
+                'region' => $request->input('region'),
+                'county' => $request->input('county'),
+                'city' => $request->input('city'),
+                'area' => $request->input('area'),
+                'postal_code' => $request->input('postal_code'),
 
-                /*
-                |------------------------------------------------------------------
-                | Activity
-                |------------------------------------------------------------------
-                |
-                | IMPORTANT:
-                |
-                | There is no is_active database column.
-                |
-                | TenantService translates this filter into the appropriate
-                | status condition.
-                |
-                */
+                'start_date' => $request->input('start_date'),
+                'end_date' => $request->input('end_date'),
 
-                'is_active' =>
-                    $request->has('is_active')
-                        ? $request->input('is_active')
-                        : null,
+                'sort_by' => $request->input('sort_by', 'created_at'),
+                'sort_direction' => $request->input('sort_direction', 'desc'),
 
-                /*
-                |------------------------------------------------------------------
-                | Active Tenancy
-                |------------------------------------------------------------------
-                */
-
-                'has_active_tenancy' =>
-                    $request->has('has_active_tenancy')
-                        ? $request->input('has_active_tenancy')
-                        : null,
-
-                /*
-                |------------------------------------------------------------------
-                | Verification
-                |------------------------------------------------------------------
-                */
-
-                'is_verified' =>
-                    $request->has('is_verified')
-                        ? $request->input('is_verified')
-                        : null,
-
-                /*
-                |------------------------------------------------------------------
-                | Demographics
-                |------------------------------------------------------------------
-                */
-
-                'gender' =>
-                    $request->input('gender'),
-
-                'nationality' =>
-                    $request->input('nationality'),
-
-                /*
-                |------------------------------------------------------------------
-                | Location
-                |------------------------------------------------------------------
-                */
-
-                'country' =>
-                    $request->input('country'),
-
-                'region' =>
-                    $request->input('region'),
-
-                'county' =>
-                    $request->input('county'),
-
-                'city' =>
-                    $request->input('city'),
-
-                'area' =>
-                    $request->input('area'),
-
-                'postal_code' =>
-                    $request->input('postal_code'),
-
-                /*
-                |------------------------------------------------------------------
-                | Date Range
-                |------------------------------------------------------------------
-                */
-
-                'start_date' =>
-                    $request->input('start_date'),
-
-                'end_date' =>
-                    $request->input('end_date'),
-
-                /*
-                |------------------------------------------------------------------
-                | Sorting
-                |------------------------------------------------------------------
-                */
-
-                'sort_by' =>
-                    $request->input(
-                        'sort_by',
-                        'created_at'
-                    ),
-
-                'sort_direction' =>
-                    $request->input(
-                        'sort_direction',
-                        'desc'
-                    ),
-
-                /*
-                |------------------------------------------------------------------
-                | Pagination
-                |------------------------------------------------------------------
-                */
-
-                'per_page' =>
-                    $request->input(
-                        'per_page',
-                        15
-                    ),
+                'per_page' => $request->input('per_page', 15),
             ];
-
-            /*
-            |--------------------------------------------------------------------------
-            | Remove only empty scalar filters
-            |--------------------------------------------------------------------------
-            */
 
             $filters = array_filter(
                 $filters,
                 static fn ($value): bool =>
-                    $value !== null &&
-                    $value !== ''
+                    $value !== null && $value !== ''
             );
 
-            $tenants = $this->tenantService->paginate(
-                $filters
-            );
+            /*
+            |--------------------------------------------------------------------------
+            | Fetch paginated tenants
+            |--------------------------------------------------------------------------
+            */
+
+            $tenants = $this->tenantService->paginate($filters);
+
+            /*
+             * Ensure the service returns a LengthAwarePaginator.
+             */
+
+            if (!$tenants instanceof LengthAwarePaginator) {
+                throw new RuntimeException(
+                    'TenantService::paginate() must return a LengthAwarePaginator.'
+                );
+            }
+
+            /*
+            |--------------------------------------------------------------------------
+            | Load relationships
+            |--------------------------------------------------------------------------
+            */
 
             $tenants->loadMissing([
                 'user',
             ]);
 
+            /*
+            |--------------------------------------------------------------------------
+            | Transform resources
+            |--------------------------------------------------------------------------
+            */
+
+            $tenantResources = TenantResource::collection($tenants);
+
+            /*
+            |--------------------------------------------------------------------------
+            | Return paginated response
+            |--------------------------------------------------------------------------
+            |
+            | IMPORTANT:
+            | Pass the paginator as argument one.
+            | Pass the resource collection as argument three only if
+            | your ApiResponse::paginated() supports that signature.
+            |
+            */
+
             return ApiResponse::paginated(
-                TenantResource::collection($tenants),
-                'Tenants fetched successfully.'
+                $tenants,
+                'Tenants fetched successfully.',
+                $tenantResources
             );
 
         } catch (Throwable $e) {
@@ -439,37 +259,16 @@ class TenantController extends Controller
         }
     }
 
-
     /*
     |--------------------------------------------------------------------------
     | STORE
     |--------------------------------------------------------------------------
-    | POST /api/tenants
-    |--------------------------------------------------------------------------
-    |
-    | Creates a Tenant profile from an existing User account.
-    |
-    | The selected User must:
-    |
-    | 1. Exist.
-    | 2. Have the tenant role.
-    | 3. Not already have a Tenant profile.
-    |
-    | No User account is created here.
-    |
     */
 
-    public function store(
-        CreateTenantRequest $request
-    ): JsonResponse {
+    public function store(CreateTenantRequest $request): JsonResponse
+    {
         try {
             $data = $request->validated();
-
-            /*
-            |--------------------------------------------------------------------------
-            | Validate user selection
-            |--------------------------------------------------------------------------
-            */
 
             if (
                 !isset($data['user_id']) ||
@@ -482,51 +281,18 @@ class TenantController extends Controller
                 ]);
             }
 
-            /*
-            |--------------------------------------------------------------------------
-            | Resolve available tenant user
-            |--------------------------------------------------------------------------
-            |
-            | TenantService verifies:
-            |
-            | - User exists
-            | - User has tenant role
-            | - User does not already have a tenant profile
-            |
-            */
-
             $this->tenantService->getAvailableTenantUser(
                 $data['user_id']
             );
 
-            /*
-            |--------------------------------------------------------------------------
-            | Uploaded documents
-            |--------------------------------------------------------------------------
-            */
-
-            $photo = $request->file('photo');
-
-            $idFront = $request->file('id_front');
-
-            $idBack = $request->file('id_back');
-
-            /*
-            |--------------------------------------------------------------------------
-            | Create tenant profile
-            |--------------------------------------------------------------------------
-            */
-
             $tenant = $this->tenantService->create(
                 $data,
-                $photo,
-                $idFront,
-                $idBack
+                $request->file('photo'),
+                $request->file('id_front'),
+                $request->file('id_back')
             );
 
-            $tenant->loadMissing([
-                'user',
-            ]);
+            $tenant->loadMissing(['user']);
 
             return ApiResponse::created(
                 new TenantResource($tenant),
@@ -535,9 +301,7 @@ class TenantController extends Controller
 
         } catch (RuntimeException $e) {
             return ApiResponse::validation([
-                'user_id' => [
-                    $e->getMessage(),
-                ],
+                'user_id' => [$e->getMessage()],
             ]);
 
         } catch (Throwable $e) {
@@ -548,26 +312,18 @@ class TenantController extends Controller
         }
     }
 
-
     /*
     |--------------------------------------------------------------------------
     | SHOW
     |--------------------------------------------------------------------------
-    | GET /api/tenants/{tenant}
-    |--------------------------------------------------------------------------
     */
 
-    public function show(
-        Tenant $tenant
-    ): JsonResponse {
+    public function show(Tenant $tenant): JsonResponse
+    {
         try {
-            $tenant = $this->tenantService->find(
-                $tenant->id
-            );
+            $tenant = $this->tenantService->find($tenant->id);
 
-            $tenant->loadMissing([
-                'user',
-            ]);
+            $tenant->loadMissing(['user']);
 
             return ApiResponse::success(
                 new TenantResource($tenant),
@@ -582,12 +338,9 @@ class TenantController extends Controller
         }
     }
 
-
     /*
     |--------------------------------------------------------------------------
     | UPDATE
-    |--------------------------------------------------------------------------
-    | PUT/PATCH /api/tenants/{tenant}
     |--------------------------------------------------------------------------
     */
 
@@ -596,19 +349,15 @@ class TenantController extends Controller
         Tenant $tenant
     ): JsonResponse {
         try {
-            $data = $request->validated();
-
             $updatedTenant = $this->tenantService->update(
                 $tenant,
-                $data,
+                $request->validated(),
                 $request->file('photo'),
                 $request->file('id_front'),
                 $request->file('id_back')
             );
 
-            $updatedTenant->loadMissing([
-                'user',
-            ]);
+            $updatedTenant->loadMissing(['user']);
 
             return ApiResponse::updated(
                 new TenantResource($updatedTenant),
@@ -623,27 +372,16 @@ class TenantController extends Controller
         }
     }
 
-
     /*
     |--------------------------------------------------------------------------
     | DESTROY
     |--------------------------------------------------------------------------
-    | DELETE /api/tenants/{tenant}
-    |--------------------------------------------------------------------------
-    |
-    | Performs a soft delete.
-    |
-    | The linked User account remains untouched.
-    |
     */
 
-    public function destroy(
-        Tenant $tenant
-    ): JsonResponse {
+    public function destroy(Tenant $tenant): JsonResponse
+    {
         try {
-            $deleted = $this->tenantService->delete(
-                $tenant
-            );
+            $deleted = $this->tenantService->delete($tenant);
 
             if (!$deleted) {
                 return ApiResponse::serverError(
@@ -664,53 +402,31 @@ class TenantController extends Controller
         }
     }
 
-
     /*
     |--------------------------------------------------------------------------
     | SEARCH
     |--------------------------------------------------------------------------
-    | GET /api/tenants/search
-    |--------------------------------------------------------------------------
     */
 
-    public function search(
-        Request $request
-    ): JsonResponse {
+    public function search(Request $request): JsonResponse
+    {
         try {
-            $search = trim(
-                (string) $request->input(
-                    'search',
-                    ''
-                )
-            );
+            $search = trim((string) $request->input('search', ''));
 
             if ($search === '') {
                 return ApiResponse::validation([
-                    'search' => [
-                        'Search term is required.',
-                    ],
+                    'search' => ['Search term is required.'],
                 ]);
             }
 
             $limit = max(
                 1,
-                min(
-                    (int) $request->input(
-                        'limit',
-                        20
-                    ),
-                    100
-                )
+                min((int) $request->input('limit', 20), 100)
             );
 
-            $tenants = $this->tenantService->search(
-                $search,
-                $limit
-            );
+            $tenants = $this->tenantService->search($search, $limit);
 
-            $tenants->loadMissing([
-                'user',
-            ]);
+            $tenants->loadMissing(['user']);
 
             return ApiResponse::collection(
                 TenantResource::collection($tenants),
@@ -725,12 +441,9 @@ class TenantController extends Controller
         }
     }
 
-
     /*
     |--------------------------------------------------------------------------
     | ACTIVE
-    |--------------------------------------------------------------------------
-    | GET /api/tenants/active
     |--------------------------------------------------------------------------
     */
 
@@ -743,12 +456,9 @@ class TenantController extends Controller
         );
     }
 
-
     /*
     |--------------------------------------------------------------------------
     | PENDING
-    |--------------------------------------------------------------------------
-    | GET /api/tenants/pending
     |--------------------------------------------------------------------------
     */
 
@@ -761,12 +471,9 @@ class TenantController extends Controller
         );
     }
 
-
     /*
     |--------------------------------------------------------------------------
     | INACTIVE
-    |--------------------------------------------------------------------------
-    | GET /api/tenants/inactive
     |--------------------------------------------------------------------------
     */
 
@@ -779,12 +486,9 @@ class TenantController extends Controller
         );
     }
 
-
     /*
     |--------------------------------------------------------------------------
     | BLACKLISTED
-    |--------------------------------------------------------------------------
-    | GET /api/tenants/blacklisted
     |--------------------------------------------------------------------------
     */
 
@@ -797,22 +501,16 @@ class TenantController extends Controller
         );
     }
 
-
     /*
     |--------------------------------------------------------------------------
     | ACTIVATE
     |--------------------------------------------------------------------------
-    | PATCH /api/tenants/{tenant}/activate
-    |--------------------------------------------------------------------------
     */
 
-    public function activate(
-        Tenant $tenant
-    ): JsonResponse {
+    public function activate(Tenant $tenant): JsonResponse
+    {
         try {
-            $tenant = $this->tenantService->activate(
-                $tenant
-            );
+            $tenant = $this->tenantService->activate($tenant);
 
             return $this->resourceResponse(
                 $tenant,
@@ -827,22 +525,16 @@ class TenantController extends Controller
         }
     }
 
-
     /*
     |--------------------------------------------------------------------------
     | DEACTIVATE
     |--------------------------------------------------------------------------
-    | PATCH /api/tenants/{tenant}/deactivate
-    |--------------------------------------------------------------------------
     */
 
-    public function deactivate(
-        Tenant $tenant
-    ): JsonResponse {
+    public function deactivate(Tenant $tenant): JsonResponse
+    {
         try {
-            $tenant = $this->tenantService->deactivate(
-                $tenant
-            );
+            $tenant = $this->tenantService->deactivate($tenant);
 
             return $this->resourceResponse(
                 $tenant,
@@ -857,22 +549,16 @@ class TenantController extends Controller
         }
     }
 
-
     /*
     |--------------------------------------------------------------------------
     | BLACKLIST
     |--------------------------------------------------------------------------
-    | PATCH /api/tenants/{tenant}/blacklist
-    |--------------------------------------------------------------------------
     */
 
-    public function blacklist(
-        Tenant $tenant
-    ): JsonResponse {
+    public function blacklist(Tenant $tenant): JsonResponse
+    {
         try {
-            $tenant = $this->tenantService->blacklist(
-                $tenant
-            );
+            $tenant = $this->tenantService->blacklist($tenant);
 
             return $this->resourceResponse(
                 $tenant,
@@ -887,22 +573,16 @@ class TenantController extends Controller
         }
     }
 
-
     /*
     |--------------------------------------------------------------------------
     | SET PENDING
     |--------------------------------------------------------------------------
-    | PATCH /api/tenants/{tenant}/pending
-    |--------------------------------------------------------------------------
     */
 
-    public function pendingStatus(
-        Tenant $tenant
-    ): JsonResponse {
+    public function pendingStatus(Tenant $tenant): JsonResponse
+    {
         try {
-            $tenant = $this->tenantService->setPending(
-                $tenant
-            );
+            $tenant = $this->tenantService->setPending($tenant);
 
             return $this->resourceResponse(
                 $tenant,
@@ -917,22 +597,16 @@ class TenantController extends Controller
         }
     }
 
-
     /*
     |--------------------------------------------------------------------------
     | VERIFY
     |--------------------------------------------------------------------------
-    | PATCH /api/tenants/{tenant}/verify
-    |--------------------------------------------------------------------------
     */
 
-    public function verify(
-        Tenant $tenant
-    ): JsonResponse {
+    public function verify(Tenant $tenant): JsonResponse
+    {
         try {
-            $tenant = $this->tenantService->verify(
-                $tenant
-            );
+            $tenant = $this->tenantService->verify($tenant);
 
             return $this->resourceResponse(
                 $tenant,
@@ -947,22 +621,16 @@ class TenantController extends Controller
         }
     }
 
-
     /*
     |--------------------------------------------------------------------------
     | UNVERIFY
     |--------------------------------------------------------------------------
-    | PATCH /api/tenants/{tenant}/unverify
-    |--------------------------------------------------------------------------
     */
 
-    public function unverify(
-        Tenant $tenant
-    ): JsonResponse {
+    public function unverify(Tenant $tenant): JsonResponse
+    {
         try {
-            $tenant = $this->tenantService->unverify(
-                $tenant
-            );
+            $tenant = $this->tenantService->unverify($tenant);
 
             return $this->resourceResponse(
                 $tenant,
@@ -977,22 +645,17 @@ class TenantController extends Controller
         }
     }
 
-
     /*
     |--------------------------------------------------------------------------
     | STATISTICS
-    |--------------------------------------------------------------------------
-    | GET /api/tenants/statistics
     |--------------------------------------------------------------------------
     */
 
     public function statistics(): JsonResponse
     {
         try {
-            $statistics = $this->tenantService->statistics();
-
             return ApiResponse::success(
-                $statistics,
+                $this->tenantService->statistics(),
                 'Tenant statistics fetched successfully.'
             );
 
@@ -1004,46 +667,24 @@ class TenantController extends Controller
         }
     }
 
-
     /*
     |--------------------------------------------------------------------------
     | REPORTS
     |--------------------------------------------------------------------------
-    | GET /api/tenants/reports
-    |--------------------------------------------------------------------------
-    |
-    | Supports:
-    |
-    | ?start_date=2026-01-01
-    | ?end_date=2026-12-31
-    |
     */
 
-    public function reports(
-        Request $request
-    ): JsonResponse {
+    public function reports(Request $request): JsonResponse
+    {
         try {
-            $filters = [
-                'start_date' =>
-                    $request->input('start_date'),
-
-                'end_date' =>
-                    $request->input('end_date'),
-            ];
-
-            $filters = array_filter(
-                $filters,
-                static fn ($value): bool =>
-                    $value !== null &&
-                    $value !== ''
-            );
-
-            $reports = $this->tenantService->reports(
-                $filters
+            $filters = array_filter([
+                'start_date' => $request->input('start_date'),
+                'end_date' => $request->input('end_date'),
+            ], static fn ($value): bool =>
+                $value !== null && $value !== ''
             );
 
             return ApiResponse::success(
-                $reports,
+                $this->tenantService->reports($filters),
                 'Tenant reports fetched successfully.'
             );
 
@@ -1055,22 +696,16 @@ class TenantController extends Controller
         }
     }
 
-
     /*
     |--------------------------------------------------------------------------
     | RESTORE
     |--------------------------------------------------------------------------
-    | PATCH /api/tenants/{id}/restore
-    |--------------------------------------------------------------------------
     */
 
-    public function restore(
-        int $id
-    ): JsonResponse {
+    public function restore(int $id): JsonResponse
+    {
         try {
-            $tenant = $this->tenantService->restore(
-                $id
-            );
+            $tenant = $this->tenantService->restore($id);
 
             return $this->resourceResponse(
                 $tenant,
@@ -1085,22 +720,16 @@ class TenantController extends Controller
         }
     }
 
-
     /*
     |--------------------------------------------------------------------------
     | FORCE DELETE
     |--------------------------------------------------------------------------
-    | DELETE /api/tenants/{id}/force
-    |--------------------------------------------------------------------------
     */
 
-    public function forceDelete(
-        int $id
-    ): JsonResponse {
+    public function forceDelete(int $id): JsonResponse
+    {
         try {
-            $deleted = $this->tenantService->forceDelete(
-                $id
-            );
+            $deleted = $this->tenantService->forceDelete($id);
 
             if (!$deleted) {
                 return ApiResponse::notFound(
@@ -1121,12 +750,9 @@ class TenantController extends Controller
         }
     }
 
-
     /*
     |--------------------------------------------------------------------------
     | UPLOAD PHOTO
-    |--------------------------------------------------------------------------
-    | POST /api/tenants/{tenant}/photo
     |--------------------------------------------------------------------------
     */
 
@@ -1163,12 +789,9 @@ class TenantController extends Controller
         }
     }
 
-
     /*
     |--------------------------------------------------------------------------
     | UPLOAD FRONT ID
-    |--------------------------------------------------------------------------
-    | POST /api/tenants/{tenant}/id-front
     |--------------------------------------------------------------------------
     */
 
@@ -1204,12 +827,9 @@ class TenantController extends Controller
         }
     }
 
-
     /*
     |--------------------------------------------------------------------------
     | UPLOAD BACK ID
-    |--------------------------------------------------------------------------
-    | POST /api/tenants/{tenant}/id-back
     |--------------------------------------------------------------------------
     */
 
@@ -1245,7 +865,6 @@ class TenantController extends Controller
         }
     }
 
-
     /*
     |--------------------------------------------------------------------------
     | PRIVATE RESPONSE HELPERS
@@ -1256,16 +875,13 @@ class TenantController extends Controller
         Tenant $tenant,
         string $message
     ): JsonResponse {
-        $tenant->loadMissing([
-            'user',
-        ]);
+        $tenant->loadMissing(['user']);
 
         return ApiResponse::updated(
             new TenantResource($tenant),
             $message
         );
     }
-
 
     protected function collectionResponse(
         callable $callback,
@@ -1275,9 +891,7 @@ class TenantController extends Controller
         try {
             $tenants = $callback();
 
-            $tenants->loadMissing([
-                'user',
-            ]);
+            $tenants->loadMissing(['user']);
 
             return ApiResponse::collection(
                 TenantResource::collection($tenants),
@@ -1292,7 +906,6 @@ class TenantController extends Controller
         }
     }
 
-
     /*
     |--------------------------------------------------------------------------
     | EXCEPTION ERRORS
@@ -1302,12 +915,6 @@ class TenantController extends Controller
     protected function exceptionErrors(
         Throwable $exception
     ): ?array {
-        /*
-        |--------------------------------------------------------------------------
-        | Never expose internal application details in production.
-        |--------------------------------------------------------------------------
-        */
-
         if (
             !app()->environment('local') &&
             !config('app.debug')
@@ -1316,17 +923,10 @@ class TenantController extends Controller
         }
 
         return [
-            'error' =>
-                $exception->getMessage(),
-
-            'exception' =>
-                get_class($exception),
-
-            'file' =>
-                $exception->getFile(),
-
-            'line' =>
-                $exception->getLine(),
+            'error' => $exception->getMessage(),
+            'exception' => get_class($exception),
+            'file' => $exception->getFile(),
+            'line' => $exception->getLine(),
         ];
     }
 }
